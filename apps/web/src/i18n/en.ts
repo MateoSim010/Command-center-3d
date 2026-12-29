@@ -2130,7 +2130,8 @@ export const en = {
   'pc.error.noComputer':
     'No computer is online. Start the agent on your computer: pnpm agent start',
   'pc.error.off': 'Quick actions are off on your computer. Turn them on there: pnpm agent pc on',
-  'pc.error.unsupported': 'Quick actions work on Windows only for now.',
+  'pc.error.unsupported':
+    'This computer cannot do that yet. Quick actions work on Windows, and on a Mac without the music keys.',
   'pc.error.offline': 'Your computer did not answer. Is the agent still running?',
 } as const;
 

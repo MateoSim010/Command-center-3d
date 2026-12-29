@@ -2147,6 +2147,7 @@ export const nl: Record<MessageKey, string> = {
   'pc.error.noComputer':
     'Er is geen computer online. Start de agent op je computer: pnpm agent start',
   'pc.error.off': 'Snelle acties staan uit op je computer. Zet ze daar aan: pnpm agent pc on',
-  'pc.error.unsupported': 'Snelle acties werken voorlopig alleen op Windows.',
+  'pc.error.unsupported':
+    'Dat kan deze computer nog niet. Snelle acties werken op Windows, en op een Mac zonder de muziektoetsen.',
   'pc.error.offline': 'Je computer gaf geen antwoord. Draait de agent nog?',
 };

@@ -414,13 +414,16 @@ the Claude Console). Each reply sends the conversation to Anthropic; this is rec
 
 Ask in a chat or by voice: "open Spotify", "open my Downloads", "go to nos.nl", "switch to
 Outlook", "volume to 30%", "next song". The local agent on your computer does it at once, and the
-reply shows **Done on <your computer>**. It can only open apps from the Start menu, folders,
+reply shows **Done on <your computer>**. It can only open installed apps, folders,
 websites and windows, and set the volume and music. It never deletes, sends, buys or types
 anything this way. A reply that used web pages or your notes waits for **Run** first, and so does
 an older reply when you open it again. Everything is in **Settings → Audit log**.
 
-Quick actions are on by default once the agent runs (Windows). Turn them off on that computer
-with `pnpm agent pc off`, and restart the agent.
+They work on Windows and macOS. On a Mac, "switch to" finds a running app by its name, and the
+music keys do not work yet.
+
+Quick actions are on by default once the agent runs. Turn them off on that computer with
+`pnpm agent pc off`, and restart the agent.
 
 ## Screen tasks from a chat
 
