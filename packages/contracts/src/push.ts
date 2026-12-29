@@ -8,7 +8,7 @@ import { z } from 'zod';
  */
 
 /** The languages a device can ask its notifications in (the app's own languages). */
-export const PUSH_LANGUAGES = ['en', 'nl'] as const;
+export const PUSH_LANGUAGES = ['en', 'nl', 'de'] as const;
 export type PushLanguage = (typeof PUSH_LANGUAGES)[number];
 
 const base64url = z.string().regex(/^[A-Za-z0-9_-]+$/, 'must be base64url');

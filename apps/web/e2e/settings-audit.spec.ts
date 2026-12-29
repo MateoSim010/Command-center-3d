@@ -77,8 +77,19 @@ test('the audit log lists and filters events', async () => {
   expect(lines).toHaveLength(actions.length + 1);
 });
 
-test('back to English and the dark theme', async () => {
+test('switching to German translates the app and says what it does not cover', async () => {
   await page.getByRole('link', { name: '← Instellingen' }).click();
+  await page.getByRole('radio', { name: 'Deutsch' }).check({ force: true });
+  await expect(page.getByRole('heading', { name: 'Einstellungen', level: 1 })).toBeVisible();
+  await expect(nav().getByRole('link', { name: 'Projekte' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await expect(page.getByText(/^Gesprochene Befehle funktionieren auf/)).toBeVisible();
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await expect(nav().getByRole('link', { name: 'Einstellungen' })).toBeVisible();
+});
+
+test('back to English and the dark theme', async () => {
   await page.getByRole('radio', { name: 'English' }).check({ force: true });
   await page.getByRole('radio', { name: 'Dark' }).check({ force: true });
   await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();

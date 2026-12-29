@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const THEMES = ['dark', 'light', 'system'] as const;
-export const LANGUAGES = ['en', 'nl'] as const;
+export const LANGUAGES = ['en', 'nl', 'de'] as const;
 export type Theme = (typeof THEMES)[number];
 export type Language = (typeof LANGUAGES)[number];
 

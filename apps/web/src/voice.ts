@@ -45,7 +45,8 @@ export function useVoicePrefs(): VoicePrefs {
   }, voicePrefs);
 }
 
-export const speechLang = (language: string) => (language === 'nl' ? 'nl-NL' : 'en-US');
+const SPEECH: Record<string, string> = { nl: 'nl-NL', de: 'de-DE' };
+export const speechLang = (language: string) => SPEECH[language] ?? 'en-US';
 
 // ── Speaking ───────────────────────────────────────────────────────────────────────────────────
 

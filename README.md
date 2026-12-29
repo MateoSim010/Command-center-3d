@@ -39,7 +39,7 @@ icons and updates.
 - Voice ("Jarvis"), quick actions and screen tasks on your computer, and a 3D world around the orb.
 - Notifications on your computer and phone, with buttons to act, and a daily briefing.
 - Encrypted backups, system health, integrations (MCP), plugins, API tokens and self-hosting.
-- A searchable audit log, light and dark themes, and English and Dutch.
+- A searchable audit log, light and dark themes, and English, Dutch and German.
 
 ![The Activity Center: a task waiting for approval, and a form to give an agent a new task](docs/images/activity-center.webp)
 

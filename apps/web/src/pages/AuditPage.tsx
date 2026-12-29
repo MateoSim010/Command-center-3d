@@ -95,31 +95,33 @@ export function AuditPage() {
       ) : rows.length === 0 ? (
         <p className="text-sm text-faint">{t('audit.empty')}</p>
       ) : (
-        <table className="w-full text-sm" aria-label={t('audit.title')}>
-          <thead>
-            <tr className="text-left text-xs text-faint">
-              <th className="pb-2 font-normal">{t('audit.when')}</th>
-              <th className="pb-2 font-normal">{t('audit.event')}</th>
-              <th className="pb-2 font-normal">{t('audit.details')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((e) => (
-              <tr key={e.id} className="border-t border-line align-top" data-action={e.action}>
-                <td className="whitespace-nowrap py-2 pr-4 text-muted">
-                  <time dateTime={e.createdAt}>{dateFormat.format(new Date(e.createdAt))}</time>
-                </td>
-                <td className="py-2 pr-4">
-                  {label(e.action)}
-                  {e.actorType !== 'user' && (
-                    <span className="ml-2 text-xs text-faint">({t('audit.system')})</span>
-                  )}
-                </td>
-                <td className="break-all py-2 text-xs text-faint">{details(e)}</td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm" aria-label={t('audit.title')}>
+            <thead>
+              <tr className="text-left text-xs text-faint">
+                <th className="pb-2 font-normal">{t('audit.when')}</th>
+                <th className="pb-2 font-normal">{t('audit.event')}</th>
+                <th className="pb-2 font-normal">{t('audit.details')}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((e) => (
+                <tr key={e.id} className="border-t border-line align-top" data-action={e.action}>
+                  <td className="whitespace-nowrap py-2 pr-4 text-muted">
+                    <time dateTime={e.createdAt}>{dateFormat.format(new Date(e.createdAt))}</time>
+                  </td>
+                  <td className="py-2 pr-4">
+                    {label(e.action)}
+                    {e.actorType !== 'user' && (
+                      <span className="ml-2 text-xs text-faint">({t('audit.system')})</span>
+                    )}
+                  </td>
+                  <td className="break-all py-2 text-xs text-faint">{details(e)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {events.hasNextPage && (
         <div>

@@ -1,4 +1,4 @@
-import type { Language, Theme } from '@acc/contracts';
+import { type Language, LANGUAGES, type Theme } from '@acc/contracts';
 import {
   createContext,
   type ReactNode,
@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import { ApiRequestError } from '../api/client.js';
+import { de } from './de.js';
 import { en, type MessageKey } from './en.js';
 import { nl } from './nl.js';
 
@@ -18,7 +19,7 @@ import { nl } from './nl.js';
  * show before sign-in and without a flash on reload (index.html applies the theme early).
  */
 
-const DICTIONARIES: Record<Language, Record<MessageKey, string>> = { en, nl };
+const DICTIONARIES: Record<Language, Record<MessageKey, string>> = { en, nl, de };
 const LANGUAGE_KEY = 'acc.language';
 const THEME_KEY = 'acc.theme';
 
@@ -38,8 +39,8 @@ export function translate(language: Language, key: MessageKey, vars?: Vars): str
 
 function initialLanguage(): Language {
   const stored = localStorage.getItem(LANGUAGE_KEY);
-  if (stored === 'en' || stored === 'nl') return stored;
-  return navigator.language.toLowerCase().startsWith('nl') ? 'nl' : 'en';
+  const browser = navigator.language.toLowerCase().split('-')[0];
+  return LANGUAGES.find((l) => l === stored) ?? LANGUAGES.find((l) => l === browser) ?? 'en';
 }
 
 function initialTheme(): Theme {

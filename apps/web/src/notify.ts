@@ -1,3 +1,4 @@
+import type { PushLanguage } from '@acc/contracts';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 /**
@@ -192,9 +193,9 @@ export async function enablePush(deps: {
     endpoint: string;
     keys: { p256dh: string; auth: string };
     label: string;
-    lang: 'en' | 'nl';
+    lang: PushLanguage;
   }) => Promise<{ id: string }>;
-  lang: 'en' | 'nl';
+  lang: PushLanguage;
 }): Promise<PushResult> {
   if (!pushSupported()) return 'unavailable';
   if (Notification.permission !== 'granted') {

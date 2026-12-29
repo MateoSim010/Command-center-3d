@@ -72,7 +72,7 @@ describe.skipIf(!TEST_DATABASE_URL)('settings and audit log (integration)', () =
 
     it('rejects unknown values and empty updates', async () => {
       expect((await api('PATCH', '/api/v1/settings', { theme: 'neon' })).statusCode).toBe(400);
-      expect((await api('PATCH', '/api/v1/settings', { language: 'de' })).statusCode).toBe(400);
+      expect((await api('PATCH', '/api/v1/settings', { language: 'xx' })).statusCode).toBe(400);
       expect((await api('PATCH', '/api/v1/settings', {})).statusCode).toBe(400);
       expect((await api('PATCH', '/api/v1/settings', { personality: 'grumpy' })).statusCode).toBe(
         400,

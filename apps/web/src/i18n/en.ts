@@ -172,6 +172,8 @@ export const en = {
   'settings.themeLight': 'Light',
   'settings.themeSystem': 'System',
   'settings.language': 'Language',
+  'settings.languageVoice':
+    'Spoken commands understand English, Dutch and Croatian, and a spoken daily briefing is in English.',
   'settings.auditLog': 'Audit log',
   'settings.auditLogHint': 'Sign-ins, key changes, AI requests, budgets and settings.',
   'settings.openAuditLog': 'Open audit log',

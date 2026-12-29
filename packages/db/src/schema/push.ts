@@ -15,7 +15,7 @@ export const pushSubscriptions = pgTable('push_subscriptions', {
   p256dh: text('p256dh').notNull(),
   auth: text('auth').notNull(),
   label: text('label').notNull().default(''),
-  lang: text('lang', { enum: ['en', 'nl'] })
+  lang: text('lang', { enum: ['en', 'nl', 'de'] })
     .notNull()
     .default('en'),
   failures: integer('failures').notNull().default(0),
