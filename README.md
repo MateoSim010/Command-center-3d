@@ -1,9 +1,36 @@
 # AI Command Center
 
-A personal AI operating environment: one place to run projects, conversations, AI models, agents,
-knowledge, and workflows. Full requirements: [docs/MASTER_PRODUCT_SPEC.md](docs/MASTER_PRODUCT_SPEC.md).
+**Your own AI workspace, on your own computer.** Chat, projects, a team of AI agents, voice and
+your notes in one place, with a 3D home screen. Use free local models,
+Claude, or both. You can follow every step an agent takes, and it asks for your approval where it
+counts.
 
-**Status: Phases 1 to 11 are complete.** Working today:
+[![CI](https://github.com/MateoSim010/Command-center-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/MateoSim010/Command-center-3d/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+![The home screen: a ring of golden dust above a message box, with other places at the edges](docs/images/home.webp)
+
+[Quick start](#quick-start) · [Features](#what-it-does) · [Contributing](CONTRIBUTING.md) ·
+[Roadmap](docs/roadmap.md) · [Architecture](docs/architecture.md)
+
+## Quick start
+
+You need [Node 24+](https://nodejs.org), pnpm (`npm install -g pnpm`) and
+[Docker Desktop](https://docker.com), which runs the database.
+
+```bash
+git clone https://github.com/MateoSim010/Command-center-3d.git
+cd Command-center-3d
+pnpm install
+pnpm local:setup
+pnpm local:start     # opens http://localhost:3000
+```
+
+Create your account, then connect a model in **Settings → AI providers**. The
+[full instructions](#run-it-on-your-own-computer-local-dashboard) cover local models, desktop
+icons and updates.
+
+## What it does
 
 - Projects, conversations and streamed AI replies, from local models (Ollama), Anthropic models or
   your Claude subscription, with automatic routing, budgets and hard limits.
@@ -14,7 +41,16 @@ knowledge, and workflows. Full requirements: [docs/MASTER_PRODUCT_SPEC.md](docs/
 - Encrypted backups, system health, integrations (MCP), plugins, API tokens and self-hosting.
 - A searchable audit log, light and dark themes, and English and Dutch.
 
-What comes next is in the [roadmap](docs/roadmap.md).
+![The Activity Center: a task waiting for approval, and a form to give an agent a new task](docs/images/activity-center.webp)
+
+Phases 1 to 11 are complete. The full requirements are in the
+[product spec](docs/MASTER_PRODUCT_SPEC.md).
+
+## Contributing
+
+Help is welcome: code, bug reports, translations, documentation or testing on your own computer.
+Start with the [contributing guide](CONTRIBUTING.md). For a security problem, please follow the
+[security policy](SECURITY.md) instead of opening an issue.
 
 ## Run it on your own computer (local dashboard)
 
@@ -568,3 +604,7 @@ inspected, schedules arrive switched off, and it runs only after you approve it 
   [Data model](docs/data-model.md) · [Security model](docs/security-model.md)
 - [Development standards](docs/development.md) · [Roadmap](docs/roadmap.md) ·
   [Technical Decision Records](docs/tdr/README.md) · [Repository audit](docs/repository-audit.md)
+
+## License
+
+[MIT](LICENSE)
