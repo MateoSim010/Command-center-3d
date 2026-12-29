@@ -127,7 +127,7 @@ export const updateNotifySettingsRequestSchema = notifySettingsSchema
   .refine((v) => Object.keys(v).length > 0, 'Nothing to update');
 
 /*
- * Quiet hours and bundling (Phase 11 · M65, TDR 0071): during the owner's quiet hours only urgent
+ * Quiet hours and bundling (Phase 11 · M65, TDR 0073): during the owner's quiet hours only urgent
  * alerts go to devices; the others wait. Alerts that come close together arrive as one.
  */
 

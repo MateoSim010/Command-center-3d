@@ -434,7 +434,7 @@ notifications.alert_waiting            the alert has not gone to devices yet; fa
 ```
 
 Alerts that wait go out together when it is no longer quiet and a minute has passed since the last
-alert (TDR 0071).
+alert (TDR 0073).
 
 ## Briefing (Phase 10, M59)
 

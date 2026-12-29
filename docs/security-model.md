@@ -5,27 +5,27 @@ never by prompts or UI alone** (Rule 5, Rule 6).
 
 ## Trust boundaries
 
-| Boundary                       | Trust                    | Control                                                                                                 |
-| ------------------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------- |
-| Browser → server               | Untrusted input          | Zod validation, session cookie, CSRF header, rate limits                                                |
-| Server → Postgres              | Trusted, least privilege | Separate DB credentials per environment                                                                 |
-| Server → AI providers          | Untrusted output         | Output is data: sanitized rendering, never executed in Phase 1                                          |
-| Retrieved content (M8)         | Untrusted                | Fenced as `<project_notes>` data, closing tags neutralised; system prompt says never instructions       |
-| Local agent → server (M6)      | Authenticated device     | Outbound-only connection, device token, agent-side path guard                                           |
-| Voice satellite → server (M24) | Authenticated device     | Outbound-only, its own device kind and endpoint; text only, never audio; same budgets and audit as chat |
-| Changes on the computer (M9)   | Owner-approved only      | Agent config must allow it **and** each operation is approved once in the app (TDR 0014)                |
-| Agents (Phase 3)               | Untrusted code paths     | Sandbox enforced by OS/container, capability tokens, no raw secrets                                     |
+| Boundary                       | Trust                    | Control                                                                                                                                                                                       |
+| ------------------------------ | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Browser → server               | Untrusted input          | Zod validation, session cookie, CSRF header, rate limits                                                                                                                                      |
+| Server → Postgres              | Trusted, least privilege | Separate DB credentials per environment                                                                                                                                                       |
+| Server → AI providers          | Untrusted output         | Output is data: sanitized rendering, never executed as code                                                                                                                                   |
+| Retrieved content (M8)         | Untrusted                | Fenced as `<project_notes>` data, closing tags neutralised; system prompt says never instructions                                                                                             |
+| Local agent → server (M6)      | Authenticated device     | Outbound-only connection, device token, agent-side path guard                                                                                                                                 |
+| Voice satellite → server (M24) | Authenticated device     | Outbound-only, its own device kind and endpoint; text only, never audio; same budgets and audit as chat                                                                                       |
+| Changes on the computer (M9)   | Owner-approved only      | Agent config must allow it **and** each operation is approved once in the app (TDR 0014)                                                                                                      |
+| Agents (Phase 3)               | Untrusted code paths     | Each agent's own tool list, checked by the server; file changes only in a separate Git worktree; no raw secrets. No OS sandbox: approved workflows and tasks run with the owner's permissions |
 
-## Phase 0/1 controls
+## Controls
 
-Implemented: 1, 2, 3, 4, 5, 7 (auth events), 8, 9. Pending: 6 (M3), 7 for secrets/providers (M3).
+All controls below are implemented. Limits that remain are named where they apply.
 
 1. **No secrets in Git.** `.env` is gitignored; `.env.example` documents variables. CI runs gitleaks.
 2. **Configuration validation.** Server refuses to start with missing/weak configuration
    (for example a master key shorter than 32 bytes).
 3. **Network exposure.** Server binds to `127.0.0.1` by default. Binding elsewhere is explicit.
 4. **Authentication (M1).** Argon2id password hashing (Node built-in, TDR 0005); random 256-bit session tokens, only a SHA-256
-   hash is stored; `HttpOnly`, `SameSite=Lax`, `Secure` (outside dev) cookies; sliding expiry;
+   hash is stored; `HttpOnly`, `SameSite=Lax`, `Secure` (over HTTPS) cookies; sliding expiry;
    login rate limiting; registration closes after the first user (single-user MVP).
 5. **CSRF.** State-changing requests require the custom header `x-acc-request: 1` that browsers cannot send cross-site
    without CORS approval, and CORS only allows the configured web origin.
@@ -33,8 +33,10 @@ Implemented: 1, 2, 3, 4, 5, 7 (auth events), 8, 9. Pending: 6 (M3), 7 for secret
    key is wrapped with the master key (`MASTER_KEY`, 32 random bytes, required at startup). Owner and
    purpose are bound in as additional authenticated data. The master key is replaceable with an OS
    keychain or KMS (`KeyProvider` interface). Keys are verified with the provider before storage.
-   Decrypted secrets are used inside the `ai` module only and never returned to the client or
-   written to logs or audit metadata; the UI sees only the last four characters.
+   Decrypted secrets are used only on the server, by the modules that own them: AI providers, web
+   search, integrations, push messages and the marketing connection. They are never returned to
+   the client or written to logs or audit metadata; for API keys the UI sees only the last four
+   characters.
    Losing `MASTER_KEY` means stored keys must be re-entered; it is not recoverable by design.
 7. **Audit (M1+).** Logins, failed logins, provider connect/replace/remove, and every request that
    sends conversation content to an external provider (`ai.request`: provider, model, message

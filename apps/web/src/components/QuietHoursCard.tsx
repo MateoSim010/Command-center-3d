@@ -9,7 +9,7 @@ const ENDS: ['from' | 'until', MessageKey][] = [
 ];
 
 /**
- * Quiet hours (Phase 11 · M65, TDR 0071): from one time to another only urgent alerts go to the
+ * Quiet hours (Phase 11 · M65, TDR 0073): from one time to another only urgent alerts go to the
  * owner's devices; the rest waits in the inbox and comes as one afterwards.
  */
 export function QuietHoursCard() {
