@@ -1,9 +1,9 @@
 import type {
   createProjectRequestSchema,
   CreateTaskRequest,
-  listTasksQuerySchema,
   RetryTaskRequest,
   startRunRequestSchema,
+  TaskStatus,
 } from '@acc/contracts';
 import {
   type AgentRun,
@@ -139,11 +139,13 @@ export function createAccClient(options: AccClientOptions) {
     runs,
     tasks: {
       /** For example `{ active: 'true' }` for what is not done yet. */
-      list: async (query: z.input<typeof listTasksQuerySchema> = {}) => {
+      list: async (
+        query: { status?: TaskStatus; active?: 'true' | 'false'; limit?: number } = {},
+      ) => {
         const params = new URLSearchParams();
         if (query.status) params.set('status', query.status);
         if (query.active) params.set('active', query.active);
-        if (query.limit !== undefined) params.set('limit', String(query.limit as number));
+        if (query.limit !== undefined) params.set('limit', String(query.limit));
         const search = params.size > 0 ? `?${params.toString()}` : '';
         return (await request('GET', `/api/v1/tasks${search}`, listTasksResponseSchema)).tasks;
       },
