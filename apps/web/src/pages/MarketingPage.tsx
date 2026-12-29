@@ -447,7 +447,7 @@ function Setup({ settings }: { settings: MarketingSettings }) {
   const update = useUpdateMarketingSettings();
   const connect = useConnectMarketing();
   const disconnect = useDisconnectMarketing();
-  const [url, setUrl] = useState(settings.statsUrl);
+  const [url, setUrl] = useState(settings.statsUrl ?? '');
 
   return (
     <Card>
@@ -484,7 +484,7 @@ function Setup({ settings }: { settings: MarketingSettings }) {
             value={url}
             onChange={(e) => setUrl(e.target.value)}
           />
-          {url !== settings.statsUrl && (
+          {url !== (settings.statsUrl ?? '') && (
             <div>
               <Button type="submit" variant="ghost" disabled={update.isPending}>
                 {t('common.save')}
@@ -538,9 +538,14 @@ function Setup({ settings }: { settings: MarketingSettings }) {
             </>
           ) : (
             <>
-              <p className="text-sm text-muted">{t('marketing.connectHint')}</p>
+              <p className="text-sm text-muted">
+                {t(settings.statsUrl ? 'marketing.connectHint' : 'marketing.addressFirst')}
+              </p>
               <div>
-                <Button onClick={() => connect.mutate(undefined)} disabled={connect.isPending}>
+                <Button
+                  onClick={() => connect.mutate(undefined)}
+                  disabled={connect.isPending || !settings.statsUrl}
+                >
                   {t('marketing.connect')}
                 </Button>
               </div>

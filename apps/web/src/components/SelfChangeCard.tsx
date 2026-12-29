@@ -75,9 +75,7 @@ export function SelfChangeCard() {
           <ol className="mt-2 list-decimal space-y-1 pl-5">
             <li>{t('self.step1')}</li>
             <li>
-              <code className="break-all">
-                pnpm agent allow cc "C:\…\NewProjectAiCommandCenter"
-              </code>
+              <code className="break-all">pnpm agent allow cc "C:\…\Command-center-3d"</code>
               <br />
               <code>pnpm agent git-write cc on</code>
               <br />

@@ -28,7 +28,7 @@ const { pushSubscriptions, secrets: secretsTable } = schema;
 
 const VAPID_PURPOSE = 'push.vapid';
 /** Who sends, for the push services (RFC 8292 asks for a contact). The project's public page. */
-export const PUSH_CONTACT = 'https://github.com/MateoSim010/NewProjectAiCommandCenter';
+export const PUSH_CONTACT = 'https://github.com/MateoSim010/Command-center-3d';
 /** After this many refusals in a row by its push service, a device is removed. */
 const MAX_FAILURES = 5;
 /** A push message waits at most a day at the push service for a device that is off. */
