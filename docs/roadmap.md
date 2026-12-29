@@ -198,7 +198,7 @@ merged after green CI and the next one starts right away.
 | M62       | Web Push: alerts on the PC and the phone while the app is closed, encrypted for each device; devices in Settings, a test, remove (TDR 0068)                         | ✅     |
 | M63       | Act from a notification: approve or decline a plan, try a failed task again, without opening the app (buttons on the notification, checked by the server; TDR 0069) | ✅     |
 | M64       | A daily briefing at a time the owner chooses: a short summary from real history, as a notification and spoken by voice when it runs (TDR 0070)                      | ✅     |
-| M65       | Quiet hours and bundling: no alerts at night unless urgent; many at once become one (TDR 0071)                                                                      | ✅     |
+| M65       | Quiet hours and bundling: no alerts at night unless urgent; many at once become one (TDR 0073)                                                                      | ✅     |
 | M66       | Test round: push on real devices' paths, actions from notifications, quiet hours, security (TDR 0072)                                                               | ✅     |
 
 ## Risks

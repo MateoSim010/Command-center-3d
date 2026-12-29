@@ -65,7 +65,7 @@ export type NotificationService = ReturnType<typeof createNotificationService>;
  * stored, and whether devices show it. Something dealt with elsewhere (a plan approved) marks
  * its notification read.
  *
- * Alerts (M65, TDR 0071) are stored as waiting first. An urgent one goes out at once. Another one
+ * Alerts (M65, TDR 0073) are stored as waiting first. An urgent one goes out at once. Another one
  * goes out unless it is quiet for the owner or an alert went out in the last minute; then it
  * waits, and what waits goes out together. Waiting is stored, so a restart loses nothing.
  */
