@@ -48,6 +48,34 @@ test('shell navigation shows the sections', async () => {
   await expect(page.getByText(owner.email).first()).toBeVisible();
 });
 
+test('the browser tab names the page, and the keyboard can skip the menu', async () => {
+  await page.goto('/projects');
+  await expect(page).toHaveTitle('Projects · AI Command Center');
+  await page.getByRole('navigation').getByRole('link', { name: 'Chats' }).click();
+  await expect(page).toHaveTitle('Chats · AI Command Center');
+
+  await page.goto('/projects');
+  await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  await page.keyboard.press('Tab');
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+});
+
+test('the arrow keys move between tabs', async () => {
+  await page.goto('/chats');
+  await page.getByRole('tab', { name: 'All' }).focus();
+  await page.keyboard.press('ArrowRight');
+  const inbox = page.getByRole('tab', { name: 'Inbox' });
+  await expect(inbox).toBeFocused();
+  await expect(inbox).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tabpanel', { name: 'Inbox' })).toBeVisible();
+  await page.keyboard.press('End');
+  await expect(page.getByRole('tab', { name: 'Archived' })).toBeFocused();
+});
+
 test('sign out, wrong password, sign in, and session survives reload', async () => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Sign out' }).click();
@@ -80,6 +108,18 @@ test('on a phone: tab bar, menu with every section, nothing wider than the scree
 
   await page.getByTestId('mobile-menu-button').click();
   const menu = page.getByRole('dialog', { name: 'Main navigation' });
+  // The keyboard focus stays in the menu, and goes back to its button afterwards.
+  const close = menu.locator('#mobile-menu').getByRole('button', { name: 'Close menu' });
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(menu.getByRole('button', { name: 'Sign out' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(page.getByTestId('mobile-menu-button')).toBeFocused();
+
+  await page.getByTestId('mobile-menu-button').click();
   await menu.getByRole('link', { name: /Settings/ }).click();
   await expect(menu).toBeHidden();
   await expect(page).toHaveURL(/\/settings$/);

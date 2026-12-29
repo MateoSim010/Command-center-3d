@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useNavigate } from 'react-router';
 import {
   type ConversationFilter,
@@ -8,6 +8,7 @@ import {
 } from '../api/conversations.js';
 import { useProjects } from '../api/projects.js';
 import { ConversationList } from '../components/ConversationList.js';
+import { TabList, TabPanel } from '../components/Tabs.js';
 import { Button, FormError } from '../components/ui.js';
 import { type MessageKey, useErrorText, useT } from '../i18n/index.js';
 
@@ -18,6 +19,7 @@ const TABS: { key: string; label: MessageKey; filter: ConversationFilter }[] = [
 ];
 
 export function ChatsPage() {
+  const tabsId = useId();
   const [tab, setTab] = useState('all');
   const active = TABS.find((x) => x.key === tab) ?? TABS[0]!;
   const conversations = useConversations(active.filter);
@@ -45,27 +47,26 @@ export function ChatsPage() {
       </div>
       <FormError message={errorText(create.error)} />
 
-      <div role="tablist" aria-label={t('chats.filter')} className="flex gap-1">
-        {TABS.map((tab_) => (
-          <button
-            key={tab_.key}
-            role="tab"
-            type="button"
-            aria-selected={tab_.key === tab}
-            onClick={() => setTab(tab_.key)}
-            className={`rounded-lg px-3 py-1.5 text-sm ${tab_.key === tab ? 'bg-raised text-fg' : 'text-muted hover:text-fg'}`}
-          >
-            {t(tab_.label)}
-          </button>
-        ))}
-      </div>
-
-      <ConversationList
-        error={errorText(conversations.error)}
-        conversations={conversations.data}
-        empty={tab === 'archived' ? t('chats.emptyArchived') : t('chats.empty')}
-        describe={(c) => projectName(c.projectId)}
+      <TabList
+        id={tabsId}
+        label={t('chats.filter')}
+        tabs={TABS.map((x) => ({ key: x.key, label: t(x.label) }))}
+        active={active.key}
+        onChange={setTab}
+        className="flex gap-1"
+        tabClass={(selected) =>
+          `rounded-lg px-3 py-1.5 text-sm ${selected ? 'bg-raised text-fg' : 'text-muted hover:text-fg'}`
+        }
       />
+
+      <TabPanel id={tabsId} active={active.key}>
+        <ConversationList
+          error={errorText(conversations.error)}
+          conversations={conversations.data}
+          empty={tab === 'archived' ? t('chats.emptyArchived') : t('chats.empty')}
+          describe={(c) => projectName(c.projectId)}
+        />
+      </TabPanel>
     </div>
   );
 }

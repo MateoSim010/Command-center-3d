@@ -10,8 +10,8 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import { useLogout } from '../api/auth.js';
 import { usePreferences, useT } from '../i18n/index.js';
 import { useLiveUpdates } from '../live.js';
@@ -19,7 +19,7 @@ import { useNeedsYou } from '../needsYou.js';
 import { useNotifications } from '../api/notifications.js';
 import { useInboxAlerts } from '../notify.js';
 import { ACTION_LABEL, bundleText, useNotificationText } from './notifications.js';
-import { SECTIONS } from '../sections.js';
+import { SECTIONS, sectionFor } from '../sections.js';
 import { HealthIndicator } from './HealthIndicator.js';
 import { ShellOrb } from './AiPresence.js';
 
@@ -126,6 +126,23 @@ function Account({ user, compact }: { user: User; compact: boolean }) {
   );
 }
 
+/** The page's section in the browser tab, for example "Projects · AI Command Center". */
+function usePageTitle() {
+  const t = useT();
+  const { pathname } = useLocation();
+  const section = sectionFor(pathname);
+  const app = t('app.name');
+  const title = section && section.path !== '/' ? `${t(section.label)} · ${app}` : app;
+  useEffect(() => {
+    document.title = title;
+    return () => {
+      document.title = app;
+    };
+  }, [title, app]);
+}
+
+const FOCUSABLE = 'a[href], button:not([disabled])';
+
 /** The four places a phone needs most (spec §22 Mobile): home, chats, approvals, projects. */
 const TABS = [
   { path: '/', label: 'nav.tabHome', icon: Sparkles },
@@ -143,6 +160,10 @@ export function AppShell({ user }: { user: User }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const t = useT();
   const phone = useIsPhone();
+  const main = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  usePageTitle();
   useLiveUpdates();
   const needsYou = useNeedsYou();
   // The inbox (M58): its unread count in the menu, and its alerts on this device.
@@ -179,11 +200,27 @@ export function AppShell({ user }: { user: User }) {
   const unread = inbox.data?.unread ?? 0;
 
   useEffect(() => {
-    if (!menuOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
+    if (!menuOpen || !phone) return;
+    const button = menuButton.current;
+    const items = () => [...(menu.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
+    items()[0]?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+      if (e.key !== 'Tab') return;
+      // The focus goes round inside the menu, never to the page behind it.
+      const all = items();
+      const at = all.indexOf(document.activeElement as HTMLElement);
+      const leaves = e.shiftKey ? at <= 0 : at === -1 || at === all.length - 1;
+      if (!leaves) return;
+      e.preventDefault();
+      all[e.shiftKey ? all.length - 1 : 0]?.focus();
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [menuOpen]);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      button?.focus();
+    };
+  }, [menuOpen, phone]);
 
   const toggle = () => {
     setCollapsed((c) => {
@@ -194,6 +231,17 @@ export function AppShell({ user }: { user: User }) {
 
   return (
     <div className={`flex h-full ${phone ? 'flex-col' : 'flex-row'}`}>
+      <a
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault();
+          main.current?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:border focus:border-accent focus:bg-surface focus:px-4 focus:py-2 focus:text-sm"
+      >
+        {t('nav.skip')}
+      </a>
+
       {/* Phone: top bar */}
       {phone && (
         <header
@@ -206,6 +254,7 @@ export function AppShell({ user }: { user: User }) {
           </div>
           <HealthIndicator compact />
           <button
+            ref={menuButton}
             type="button"
             onClick={() => setMenuOpen(true)}
             className="rounded-lg p-2 text-muted hover:bg-raised hover:text-fg"
@@ -229,11 +278,13 @@ export function AppShell({ user }: { user: User }) {
         >
           <button
             type="button"
+            tabIndex={-1}
             className="absolute inset-0 bg-black/50"
             aria-label={t('nav.closeMenu')}
             onClick={() => setMenuOpen(false)}
           />
           <div
+            ref={menu}
             id="mobile-menu"
             className="absolute inset-y-0 right-0 flex w-72 max-w-[85vw] flex-col border-l border-line bg-surface"
             style={{
@@ -303,7 +354,12 @@ export function AppShell({ user }: { user: User }) {
         </aside>
       )}
 
-      <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
+      <main
+        ref={main}
+        id="main"
+        tabIndex={-1}
+        className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto outline-none"
+      >
         <Outlet />
       </main>
 

@@ -437,6 +437,7 @@ export const en = {
   'git.message': 'Commit message',
   'git.requestCommit': 'Request commit of {count} files',
   'git.noCommits': 'No commits yet.',
+  'git.views': 'Repository views',
   'git.history': 'History',
   'git.older': 'Older commits',
   'git.commitFiles': 'Files in this commit',
@@ -1182,6 +1183,7 @@ export const en = {
   'audit.action.research.monitor_set': 'Research set to repeat',
   'audit.action.research.monitor_stop': 'Research stopped repeating',
   // Mobile companion (M28)
+  'nav.skip': 'Skip to content',
   'nav.openMenu': 'Open menu',
   'nav.closeMenu': 'Close menu',
   'nav.tabs': 'Main places',

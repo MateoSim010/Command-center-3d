@@ -40,3 +40,8 @@ export const SECTIONS: Section[] = [
   { path: '/integrations', label: 'nav.integrations', icon: Plug },
   { path: '/settings', label: 'nav.settings', icon: Settings },
 ];
+
+/** The section a page belongs to: its own page, or one below it such as /projects/123. */
+export function sectionFor(pathname: string): Section | undefined {
+  return SECTIONS.find((s) => s.path === pathname || pathname.startsWith(`${s.path}/`));
+}

@@ -426,6 +426,7 @@ export const nl: Record<MessageKey, string> = {
   'git.message': 'Commitbericht',
   'git.requestCommit': 'Commit van {count} bestanden aanvragen',
   'git.noCommits': 'Nog geen commits.',
+  'git.views': 'Weergaven van de repository',
   'git.history': 'Geschiedenis',
   'git.older': 'Oudere commits',
   'git.commitFiles': 'Bestanden in deze commit',
@@ -1187,6 +1188,7 @@ export const nl: Record<MessageKey, string> = {
   'audit.action.research.monitor_set': 'Onderzoek ingesteld om te herhalen',
   'audit.action.research.monitor_stop': 'Onderzoek gestopt met herhalen',
   // Mobile companion (M28)
+  'nav.skip': 'Naar de inhoud',
   'nav.openMenu': 'Menu openen',
   'nav.closeMenu': 'Menu sluiten',
   'nav.tabs': 'Belangrijkste plekken',
