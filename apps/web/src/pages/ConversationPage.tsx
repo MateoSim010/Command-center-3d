@@ -27,6 +27,7 @@ import { connectedProvider, useProviders } from '../api/providers.js';
 import { useReply } from '../api/reply.js';
 import { useUsage } from '../api/usage.js';
 import { formatUsd, relativeTime } from '../format.js';
+import { CopyReply } from '../components/CopyReply.js';
 import { Composer } from '../components/Composer.js';
 import { ComputerActions } from '../components/ComputerActions.js';
 import { ScreenTaskCard } from '../components/ScreenTaskCard.js';
@@ -161,6 +162,7 @@ export function MessageBubble({
           </p>
         )}
         {!isUser && message.retrieval && <ReplySources retrieval={message.retrieval} />}
+        {!isUser && !streaming && message.content && <CopyReply text={message.content} />}
         {!isUser && !streaming && message.content && canSpeak() && (
           <button
             type="button"

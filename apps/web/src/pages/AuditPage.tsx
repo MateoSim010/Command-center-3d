@@ -2,6 +2,7 @@ import { AUDIT_CATEGORIES, type AuditEvent } from '@acc/contracts';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { type AuditCategory, useAuditEvents } from '../api/audit.js';
+import { toCsv } from '../csv.js';
 import { Button, FormError } from '../components/ui.js';
 import { en } from '../i18n/en.js';
 import { type MessageKey, useErrorText, usePreferences, useT } from '../i18n/index.js';
@@ -32,6 +33,21 @@ export function AuditPage() {
     return key in en ? t(key as MessageKey) : action;
   };
 
+  /** The rows on screen; more are included once they are loaded. */
+  const download = () => {
+    const csv = toCsv([
+      [t('audit.when'), t('audit.event'), t('audit.details')],
+      ...rows.map((e) => [e.createdAt, label(e.action), details(e)]),
+    ]);
+    // The mark at the start tells a spreadsheet that the text is UTF-8.
+    const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'audit-log.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="mx-auto flex max-w-4xl flex-col gap-6 px-6 py-10">
       <Link to="/settings" className="text-xs text-faint hover:text-fg">
@@ -42,7 +58,7 @@ export function AuditPage() {
         <p className="mt-1 max-w-2xl text-sm text-muted">{t('audit.intro')}</p>
       </div>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <label htmlFor="audit-category" className="text-sm text-muted">
           {t('audit.filter')}
         </label>
@@ -59,6 +75,18 @@ export function AuditPage() {
             </option>
           ))}
         </select>
+        <Button
+          variant="ghost"
+          className="px-3 py-1.5"
+          onClick={download}
+          disabled={rows.length === 0}
+          aria-describedby="audit-export-hint"
+        >
+          {t('audit.export')}
+        </Button>
+        <span id="audit-export-hint" className="text-xs text-faint">
+          {t('audit.exportHint')}
+        </span>
       </div>
 
       <FormError message={errorText(events.error)} />

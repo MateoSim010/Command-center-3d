@@ -7,6 +7,8 @@ import {
   useCreateConversation,
 } from '../api/conversations.js';
 import { useProjects } from '../api/projects.js';
+import { FilterField } from '../components/FilterField.js';
+import { matchesFilter } from '../filter.js';
 import { ConversationList } from '../components/ConversationList.js';
 import { TabList, TabPanel } from '../components/Tabs.js';
 import { Button, FormError } from '../components/ui.js';
@@ -21,6 +23,7 @@ const TABS: { key: string; label: MessageKey; filter: ConversationFilter }[] = [
 export function ChatsPage() {
   const tabsId = useId();
   const [tab, setTab] = useState('all');
+  const [query, setQuery] = useState('');
   const active = TABS.find((x) => x.key === tab) ?? TABS[0]!;
   const conversations = useConversations(active.filter);
   const projects = useProjects();
@@ -59,11 +62,18 @@ export function ChatsPage() {
         }
       />
 
-      <TabPanel id={tabsId} active={active.key}>
+      <TabPanel id={tabsId} active={active.key} className="flex flex-col gap-3">
+        <FilterField label={t('chats.search')} value={query} onChange={setQuery} />
         <ConversationList
           error={errorText(conversations.error)}
-          conversations={conversations.data}
-          empty={tab === 'archived' ? t('chats.emptyArchived') : t('chats.empty')}
+          conversations={conversations.data?.filter((c) => matchesFilter(query, c.title))}
+          empty={t(
+            conversations.data?.length
+              ? 'chats.noMatch'
+              : tab === 'archived'
+                ? 'chats.emptyArchived'
+                : 'chats.empty',
+          )}
           describe={(c) => projectName(c.projectId)}
         />
       </TabPanel>

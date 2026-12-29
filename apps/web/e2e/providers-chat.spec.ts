@@ -75,6 +75,20 @@ test('a follow-up uses the chosen model and keeps history across reload', async 
   );
   await page.reload();
   await expect(messages().locator('[data-role="assistant"]')).toHaveCount(2);
+
+  // One button copies the whole reply (a stand-in clipboard: a test may not use the real one).
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = (text) => {
+      document.body.dataset.copied = text;
+      return Promise.resolve();
+    };
+  });
+  await replies.nth(1).getByRole('button', { name: 'Copy reply' }).click();
+  await expect(replies.nth(1).getByRole('button', { name: 'Reply copied' })).toBeVisible();
+  await expect(page.locator('body')).toHaveAttribute(
+    'data-copied',
+    /^Mock reply to: And the risks/,
+  );
 });
 
 test('Stop ends a reply early and keeps the partial text', async () => {
