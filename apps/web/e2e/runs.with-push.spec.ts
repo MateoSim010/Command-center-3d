@@ -10,6 +10,9 @@ import { type CDPSession, expect, type Page, test, type Worker } from '@playwrig
 const owner = { email: 'ada@example.com', password: 'a long and memorable passphrase' };
 const headers = { 'x-acc-request': '1' };
 
+// Full Chromium (still without a window): the smaller headless shell never shows notifications.
+test.use({ channel: 'chromium' });
+
 interface Shown {
   title: string;
   body: string;
