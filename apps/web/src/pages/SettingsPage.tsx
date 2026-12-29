@@ -62,7 +62,11 @@ const THEME_LABEL: Record<Theme, MessageKey> = {
   system: 'settings.themeSystem',
 };
 /** Language names are shown in their own language so they can always be found. */
-const LANGUAGE_NAME: Record<Language, string> = { en: 'English', nl: 'Nederlands' };
+const LANGUAGE_NAME: Record<Language, string> = {
+  en: 'English',
+  nl: 'Nederlands',
+  de: 'Deutsch',
+};
 
 /** A row of mutually exclusive choices (radio buttons styled as a segmented control). */
 function Segmented<T extends string>({
@@ -144,6 +148,7 @@ function AppearanceCard() {
         label={(o) => LANGUAGE_NAME[o]}
         onChange={chooseLanguage}
       />
+      {language === 'de' && <p className="text-xs text-faint">{t('settings.languageVoice')}</p>}
       <Segmented
         name="orb"
         legend={t('orb.setting')}

@@ -45,7 +45,7 @@ export function lastOnSet(now: Date, time: string | null, timeZone: string): str
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** What a voice satellite says, in the owner's language; only the counts that are not zero. */
-export function spokenSummary(s: DailySummary, language: Language): string {
+export function spokenSummary(s: DailySummary, language: 'en' | 'nl'): string {
   const nl = language === 'nl';
   const parts = [
     s.completed && (nl ? `${s.completed} klaar` : `${s.completed} done`),
@@ -142,7 +142,9 @@ export function createDailyBriefingService(deps: {
     });
     let spoken = 0;
     if (claimed.speak) {
-      const language = await deps.language(ownerId);
+      // The voice satellite has no German voice yet: English is understood better than Dutch.
+      const chosen = await deps.language(ownerId);
+      const language = chosen === 'nl' ? 'nl' : 'en';
       spoken = deps.announce(ownerId, spokenSummary(summary, language), language);
     }
     await deps.audit.record({

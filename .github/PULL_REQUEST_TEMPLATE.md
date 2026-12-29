@@ -9,4 +9,4 @@
 - [ ] `pnpm check` passes
 - [ ] `pnpm test:e2e` passes, or this change isn't visible in the app
 - [ ] I added or updated tests, or none are needed
-- [ ] New text on screen is in English and Dutch, or I need help with one of them
+- [ ] New text on screen is in English, Dutch and German, or I need help with one of them

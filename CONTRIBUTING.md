@@ -63,8 +63,8 @@ The [architecture](docs/architecture.md) page explains how these fit together.
 1. Create a branch, such as `fix/short-description` or `feat/short-description`.
 2. Keep it to one topic. Small pull requests are reviewed faster.
 3. Follow the [development standards](docs/development.md). The ones people miss most:
-   - Text on screen goes in both the English and Dutch files in `apps/web/src/i18n`. If you don't
-     speak Dutch, write the English and say so in your pull request.
+   - Text on screen goes in the English, Dutch and German files in `apps/web/src/i18n`. If you don't
+     speak one of them, use the English text there and say so in your pull request.
    - Never edit a migration that is already merged. Change the schema and run `pnpm db:generate`.
    - A major new technology needs a short decision record in `docs/tdr`.
 4. Add or update tests for what you changed.

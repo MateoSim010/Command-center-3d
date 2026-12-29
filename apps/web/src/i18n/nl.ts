@@ -160,6 +160,8 @@ export const nl: Record<MessageKey, string> = {
   'settings.themeLight': 'Licht',
   'settings.themeSystem': 'Systeem',
   'settings.language': 'Taal',
+  'settings.languageVoice':
+    'Gesproken opdrachten werken in het Nederlands, Engels en Kroatisch; een gesproken dagelijkse briefing is dan in het Engels.',
   'settings.auditLog': 'Auditlogboek',
   'settings.auditLogHint':
     'Aanmeldingen, sleutelwijzigingen, AI-verzoeken, budgetten en instellingen.',

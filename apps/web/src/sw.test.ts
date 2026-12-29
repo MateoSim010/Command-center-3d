@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { NOTIFICATION_ACTIONS, NOTIFICATION_KINDS } from '@acc/contracts';
 import { describe, expect, it } from 'vitest';
+import { de } from './i18n/de.js';
 import { en } from './i18n/en.js';
 import { nl } from './i18n/nl.js';
 import { deviceLabel, keyBytes } from './notify.js';
@@ -53,7 +54,7 @@ function loadServiceWorker(fetchFn: typeof fetch = () => Promise.reject(new Erro
     s: typeof self,
     f: typeof fetch,
   ) => {
-    TEXT: Record<'en' | 'nl', SwText>;
+    TEXT: Record<'en' | 'nl' | 'de', SwText>;
     pushText: (d: PushData) => [string, string];
     appPath: (l: unknown) => string;
     pushActions: (d: PushData) => { action: string; title: string }[];
@@ -65,10 +66,11 @@ function loadServiceWorker(fetchFn: typeof fetch = () => Promise.reject(new Erro
 describe('the service worker (M62)', () => {
   const sw = loadServiceWorker();
 
-  it('says the same as the inbox, in both languages', () => {
+  it('says the same as the inbox, in every language', () => {
     for (const [lang, dict] of [
       ['en', en],
       ['nl', nl],
+      ['de', de],
     ] as const) {
       const text = sw.TEXT[lang];
       for (const kind of NOTIFICATION_KINDS) {

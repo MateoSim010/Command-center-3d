@@ -75,6 +75,39 @@ const TEXT = {
       none: 'Sinds gisteren is er niets gebeurd.',
     },
   },
+  de: {
+    app: 'AI Command Center',
+    test: 'Benachrichtigungen funktionieren auf diesem Gerät.',
+    action: { approve: 'Freigeben', decline: 'Ablehnen', retry: 'Erneut versuchen' },
+    done: {
+      approve: 'Freigegeben: {title}',
+      decline: 'Abgelehnt: {title}',
+      retry: 'Neu gestartet: {title}',
+    },
+    signIn: 'Melde dich beim Command Center an, um das zu tun.',
+    notAvailable: 'Das wurde schon erledigt.',
+    failed: 'Das hat nicht geklappt. Öffne das Command Center, um es erneut zu versuchen.',
+    bundle: { title: '{count} neue Benachrichtigungen', more: 'Und {count} weitere' },
+    approvePlan: 'Öffne den Plan, um ihn zu prüfen, zu ändern oder freizugeben.',
+    approveChanges: 'Die Änderungen warten darauf, dass du sie übernimmst oder verwirfst.',
+    kind: {
+      approval_needed: 'Wartet auf dich: {title}',
+      task_failed: 'Fehlgeschlagen: {title}',
+      task_completed: 'Fertig: {title}',
+      schedule_failed: 'Zeitplan konnte nicht starten: {title}',
+      decision_proposed: 'Entscheidung vorgeschlagen: {title}',
+      memory_proposed: 'Etwas zum Merken? {title}',
+      daily_briefing: 'Dein Tagesbriefing',
+    },
+    daily: {
+      completed: '{count} fertig',
+      failed: '{count} fehlgeschlagen',
+      waiting: '{count} warten auf dich',
+      running: '{count} laufen',
+      queued: '{count} in der Warteschlange',
+      none: 'Seit gestern ist nichts passiert.',
+    },
+  },
 };
 
 /** A link inside the app only: a push message cannot send the browser elsewhere. */

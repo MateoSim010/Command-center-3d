@@ -31,8 +31,10 @@ import { type MessageKey, useErrorText, usePreferences, useT } from '../i18n/ind
 const fieldClass =
   'rounded-lg border border-line bg-bg px-3 py-2.5 text-sm text-fg focus:border-accent focus:outline-none';
 
+const LOCALE: Record<string, string> = { nl: 'nl-NL', de: 'de-DE' };
+
 function euro(cents: number, language: string) {
-  return new Intl.NumberFormat(language === 'nl' ? 'nl-NL' : 'en-GB', {
+  return new Intl.NumberFormat(LOCALE[language] ?? 'en-GB', {
     style: 'currency',
     currency: 'EUR',
     maximumFractionDigits: 0,
@@ -353,7 +355,7 @@ function ItemCard({ item }: { item: MarketingItem }) {
       <p className="text-xs text-faint">
         {t(`marketing.channel.${item.channel}` as MessageKey)}
         {item.plannedFor &&
-          ` · ${new Date(`${item.plannedFor}T12:00:00`).toLocaleDateString(language === 'nl' ? 'nl-NL' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}`}
+          ` · ${new Date(`${item.plannedFor}T12:00:00`).toLocaleDateString(LOCALE[language] ?? 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}`}
       </p>
       {item.notes && <p className="text-xs text-muted">{item.notes}</p>}
       <div className="flex flex-wrap gap-1.5">

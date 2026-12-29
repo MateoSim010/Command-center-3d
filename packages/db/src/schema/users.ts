@@ -34,7 +34,7 @@ export const userSettings = pgTable('user_settings', {
   theme: text('theme', { enum: ['dark', 'light', 'system'] })
     .notNull()
     .default('dark'),
-  language: text('language', { enum: ['en', 'nl'] })
+  language: text('language', { enum: ['en', 'nl', 'de'] })
     .notNull()
     .default('en'),
   /** The assistant's name, personality and the owner's wishes for its tone (M49). */
