@@ -1,4 +1,6 @@
 import type { AddressInfo } from 'node:net';
+import { createAnthropicAdapter } from '@acc/ai';
+import { startMockAnthropic } from '@acc/ai/testing';
 import type { ApiToken } from '@acc/contracts';
 import { schema } from '@acc/db';
 import { AccApiError, createAccClient } from '@acc/sdk';
@@ -141,5 +143,44 @@ describe.skipIf(!TEST_DATABASE_URL)('API tokens (integration)', () => {
     const reader = createAccClient({ baseUrl: base, token: (await make({ name: 'R' })).secret });
     await expect(reader.projects.create({ name: 'x' })).rejects.toBeInstanceOf(AccApiError);
     expect(() => createAccClient({ baseUrl: base, token: 'sk-wrong' })).toThrow(/acc_pat_/);
+  });
+
+  it('the typed client creates, lists and reads a task', async () => {
+    const mock = await startMockAnthropic({ turn: () => ({ text: 'Done.' }) });
+    await app.close();
+    app = await buildTestApp(
+      database.db,
+      {},
+      { adapters: [createAnthropicAdapter({ baseURL: mock.url, maxRetries: 0 })] },
+    );
+    await app.listen({ host: '127.0.0.1', port: 0 });
+    base = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
+    try {
+      await app.inject({
+        method: 'PUT',
+        url: '/api/v1/providers/anthropic/connection',
+        headers: auth,
+        payload: { apiKey: 'sk-ant-test-valid' },
+      });
+      const { secret } = await make({ name: 'Tasks', scope: 'write' });
+      const acc = createAccClient({ baseUrl: base, token: secret });
+      const project = await acc.projects.create({ name: 'Scripts' });
+      const [agent] = await acc.agents.list();
+      const task = await acc.tasks.create({
+        projectId: project.id,
+        agentId: agent!.id,
+        title: 'From a script',
+        description: 'Summarise the project',
+      });
+      expect(task).toMatchObject({ title: 'From a script', kind: 'run', projectId: project.id });
+      await expect
+        .poll(async () => (await acc.tasks.get(task.id)).task.status, { timeout: 10_000 })
+        .toBe('completed');
+      expect((await acc.tasks.get(task.id)).events.length).toBeGreaterThan(0);
+      expect((await acc.tasks.list({ limit: 10 })).map((x) => x.id)).toEqual([task.id]);
+      expect(await acc.tasks.list({ active: 'true' })).toEqual([]);
+    } finally {
+      await mock.close();
+    }
   });
 });

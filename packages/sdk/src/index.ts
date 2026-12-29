@@ -1,4 +1,10 @@
-import type { createProjectRequestSchema, startRunRequestSchema } from '@acc/contracts';
+import type {
+  createProjectRequestSchema,
+  CreateTaskRequest,
+  RetryTaskRequest,
+  startRunRequestSchema,
+  TaskStatus,
+} from '@acc/contracts';
 import {
   type AgentRun,
   API_TOKEN_PREFIX,
@@ -9,10 +15,13 @@ import {
   listDecisionsResponseSchema,
   listProjectsResponseSchema,
   listRunsResponseSchema,
+  listTasksResponseSchema,
   projectResponseSchema,
   runDetailResponseSchema,
   runResponseSchema,
   systemHealthResponseSchema,
+  taskDetailResponseSchema,
+  taskResponseSchema,
 } from '@acc/contracts';
 import type { z } from 'zod';
 
@@ -128,6 +137,32 @@ export function createAccClient(options: AccClientOptions) {
         (await request('POST', `/api/v1/agents/${agentId}/runs`, runResponseSchema, input)).run,
     },
     runs,
+    tasks: {
+      /** For example `{ active: 'true' }` for what is not done yet. */
+      list: async (
+        query: { status?: TaskStatus; active?: 'true' | 'false'; limit?: number } = {},
+      ) => {
+        const params = new URLSearchParams();
+        if (query.status) params.set('status', query.status);
+        if (query.active) params.set('active', query.active);
+        if (query.limit !== undefined) params.set('limit', String(query.limit));
+        const search = params.size > 0 ? `?${params.toString()}` : '';
+        return (await request('GET', `/api/v1/tasks${search}`, listTasksResponseSchema)).tasks;
+      },
+      /** A task with its history. */
+      get: (id: string) => request('GET', `/api/v1/tasks/${id}`, taskDetailResponseSchema),
+      /**
+       * Gives an agent a task, or without `agentId` asks for a plan (needs a write token). The
+       * budget, the time limit and your approvals apply as they do in the app.
+       */
+      create: async (input: CreateTaskRequest) =>
+        (await request('POST', '/api/v1/tasks', taskResponseSchema, input)).task,
+      cancel: (id: string) =>
+        request('POST', `/api/v1/tasks/${id}/cancel`, taskDetailResponseSchema),
+      /** Starts a failed or cancelled task again, by the same or another agent. */
+      retry: async (id: string, input: RetryTaskRequest = {}) =>
+        (await request('POST', `/api/v1/tasks/${id}/retry`, taskResponseSchema, input)).task,
+    },
   };
 }
 
