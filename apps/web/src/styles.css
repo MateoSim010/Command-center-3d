@@ -1,0 +1,384 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens (spec §5.1: "Dark Premium" by default). Components use the Tailwind
+ * utilities generated from @theme below, never raw hex values, so a light theme (M5)
+ * only has to redefine these variables.
+ */
+:root {
+  color-scheme: dark;
+  --acc-bg: #0a0b0f;
+  --acc-surface: #111319;
+  --acc-surface-raised: #171a22;
+  --acc-border: #232733;
+  --acc-text: #e7e8ee;
+  --acc-muted: #8a8fa0;
+  --acc-faint: #5b6070;
+  --acc-accent: #7c8cff;
+  --acc-accent-2: #a78bfa;
+  --acc-ok: #4ade80;
+  --acc-warn: #fbbf24;
+  --acc-danger: #f87171;
+  /* Chart series (M43): validated for colour blindness on the dark background. */
+  --acc-series-1: #338ced;
+  --acc-series-2: #e76624;
+  --acc-series-3: #00a888;
+  --acc-series-4: #d28e05;
+  --acc-series-5: #e24d8b;
+  --acc-series-6: #0aac23;
+}
+
+/* Light theme (M5): chosen explicitly, or by the OS when the theme is "system". */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --acc-bg: #f6f7fa;
+  --acc-surface: #ffffff;
+  --acc-surface-raised: #eef0f4;
+  --acc-border: #dfe2e9;
+  --acc-text: #15171d;
+  --acc-muted: #535867;
+  --acc-faint: #7d8292;
+  --acc-accent: #4f5bd5;
+  --acc-accent-2: #7c4ddb;
+  --acc-ok: #15803d;
+  --acc-warn: #a15c07;
+  --acc-danger: #c42b2b;
+  --acc-series-1: #257de0;
+  --acc-series-2: #f47230;
+  --acc-series-3: #00b894;
+  --acc-series-4: #f2a600;
+  --acc-series-5: #ee7fac;
+  --acc-series-6: #008a17;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] {
+    color-scheme: light;
+    --acc-bg: #f6f7fa;
+    --acc-surface: #ffffff;
+    --acc-surface-raised: #eef0f4;
+    --acc-border: #dfe2e9;
+    --acc-text: #15171d;
+    --acc-muted: #535867;
+    --acc-faint: #7d8292;
+    --acc-accent: #4f5bd5;
+    --acc-accent-2: #7c4ddb;
+    --acc-ok: #15803d;
+    --acc-warn: #a15c07;
+    --acc-danger: #c42b2b;
+    --acc-series-1: #257de0;
+    --acc-series-2: #f47230;
+    --acc-series-3: #00b894;
+    --acc-series-4: #f2a600;
+    --acc-series-5: #ee7fac;
+    --acc-series-6: #008a17;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--acc-bg);
+  --color-surface: var(--acc-surface);
+  --color-raised: var(--acc-surface-raised);
+  --color-line: var(--acc-border);
+  --color-fg: var(--acc-text);
+  --color-muted: var(--acc-muted);
+  --color-faint: var(--acc-faint);
+  --color-accent: var(--acc-accent);
+  --color-accent-2: var(--acc-accent-2);
+  --color-ok: var(--acc-ok);
+  --color-warn: var(--acc-warn);
+  --color-danger: var(--acc-danger);
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--acc-bg);
+  color: var(--acc-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* In the base layer so utilities such as focus:outline-none can override it. */
+@layer base {
+  /* Form fields never push a narrow screen sideways (Phase 5 · M28). */
+  select,
+  input,
+  textarea {
+    max-width: 100%;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--acc-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* AI identity orb (spec §5.5): the simple orb, used at small sizes, without WebGL, with
+   reduced motion or when chosen in Settings. Colours per state match the 3D orb. */
+.orb {
+  --orb-a: 124 140 255;
+  --orb-b: 167 139 250;
+  --orb-deep: #2a2f5a;
+  position: relative;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.55), transparent 22%),
+    radial-gradient(circle at 70% 75%, rgb(var(--orb-b) / 0.85), transparent 55%),
+    radial-gradient(circle at 30% 70%, rgb(var(--orb-a) / 0.9), transparent 60%),
+    radial-gradient(circle at 50% 50%, var(--orb-deep), #0f1124 75%);
+  box-shadow:
+    0 0 40px rgb(var(--orb-a) / 0.25),
+    inset 0 0 24px rgb(0 0 0 / 0.5);
+  animation: orb-breathe 6s ease-in-out infinite;
+}
+.orb[data-state='thinking'] {
+  animation-duration: 1.6s;
+}
+.orb[data-state='listening'] {
+  --orb-a: 94 200 255;
+  --orb-b: 124 180 255;
+  --orb-deep: #143454;
+  animation:
+    orb-breathe 1.2s ease-in-out infinite,
+    orb-ring 1.2s ease-out infinite;
+}
+.orb[data-state='speaking'] {
+  --orb-a: 140 156 255;
+  animation-duration: 0.9s;
+}
+.orb[data-state='executing'] {
+  --orb-a: 45 212 191;
+  --orb-b: 124 140 255;
+  animation-duration: 2.4s;
+}
+.orb[data-state='executing']::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 65%,
+    rgb(var(--orb-a) / 0.9) 85%,
+    transparent
+  );
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+  animation: orb-spin 1.6s linear infinite;
+}
+.orb[data-state='waiting'] {
+  --orb-a: 250 204 21;
+  --orb-b: 251 146 60;
+  --orb-deep: #4a340a;
+  animation:
+    orb-breathe 3s ease-in-out infinite,
+    orb-ring 3s ease-out infinite;
+}
+.orb[data-state='completed'] {
+  --orb-a: 74 222 128;
+  --orb-b: 45 212 191;
+  --orb-deep: #103c2c;
+}
+.orb[data-state='error'] {
+  --orb-a: 248 113 113;
+  --orb-b: 251 146 60;
+  --orb-deep: #501e1e;
+}
+
+/* The small mark (header, "thinking"): the dust ring in the colours of spatial/dustOrb.ts. */
+.orb-ring {
+  --ring: #5ec8ff;
+  --ring-dust: #ffffff;
+  display: block;
+  overflow: visible;
+}
+:root[data-theme='light'] .orb-ring {
+  --ring-dust: #14567a;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] .orb-ring {
+    --ring-dust: #14567a;
+  }
+}
+.spatial .orb-ring {
+  --ring-dust: #ffffff !important;
+}
+.orb-ring ellipse {
+  fill: none;
+}
+.orb-ring-glow {
+  stroke: var(--ring);
+  stroke-width: 13;
+  stroke-opacity: 0.75;
+}
+.orb-ring-dust {
+  stroke: var(--ring-dust);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 7 0.1 4.4 0.1 8.3;
+  animation: orb-ring-flow 9s linear infinite;
+}
+.orb-ring[data-state='thinking'] {
+  --ring: #b79cff;
+}
+.orb-ring[data-state='speaking'] {
+  --ring: #9fb0ff;
+}
+.orb-ring[data-state='listening'] {
+  --ring: #7fe0ff;
+}
+.orb-ring[data-state='executing'] {
+  --ring: #ffc266;
+}
+.orb-ring[data-state='waiting'] {
+  --ring: #ffe066;
+}
+.orb-ring[data-state='completed'] {
+  --ring: #6ee7a8;
+}
+.orb-ring[data-state='error'] {
+  --ring: #ff8a80;
+}
+.orb-ring:is([data-state='thinking'], [data-state='executing'], [data-state='speaking'])
+  .orb-ring-dust {
+  animation-duration: 2.4s;
+}
+@keyframes orb-ring-flow {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+/* A picture in an explanation window fills the window (TDR 0071). */
+.space-picture > [data-testid='markdown'],
+.space-picture [data-testid='viewer-3d'] {
+  height: 100%;
+}
+.space-picture [data-testid='viewer-3d'] {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  background: transparent;
+}
+.space-picture [data-testid='viewer-3d'] > div {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+}
+
+@keyframes orb-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.04);
+    filter: brightness(1.12);
+  }
+}
+@keyframes orb-ring {
+  from {
+    box-shadow:
+      0 0 0 0 rgb(var(--orb-a) / 0.55),
+      inset 0 0 24px rgb(0 0 0 / 0.5);
+  }
+  to {
+    box-shadow:
+      0 0 0 10px rgb(var(--orb-a) / 0),
+      inset 0 0 24px rgb(0 0 0 / 0.5);
+  }
+}
+@keyframes orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* Work around the orb turns slowly. */
+.orb-orbit {
+  overflow: visible;
+  animation: orb-spin 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Code colouring in replies (M42), from the theme's own colours. */
+.hl-comment {
+  color: var(--acc-faint);
+  font-style: italic;
+}
+.hl-string {
+  color: var(--acc-ok);
+}
+.hl-number {
+  color: var(--acc-warn);
+}
+.hl-keyword {
+  color: var(--acc-accent-2);
+}
+
+/* The spatial Command Center (M47): a dark world in every theme, so its colours are the dark
+   tokens even when the rest of the app is light. */
+.spatial {
+  color-scheme: dark;
+  --acc-bg: #000000;
+  --acc-surface: #0a0a0c;
+  --acc-surface-raised: #15161a;
+  --acc-border: #26272d;
+  --acc-text: #ececef;
+  --acc-muted: #9a9ba3;
+  --acc-faint: #6c6d75;
+  --acc-accent: #7c8cff;
+  --acc-accent-2: #a78bfa;
+  --acc-ok: #4ade80;
+  --acc-warn: #fbbf24;
+  --acc-danger: #f87171;
+  color: var(--acc-text);
+}
+/* Edge hints: a thin line that fills while the pointer rests on the edge. */
+.spatial-edge-line {
+  display: block;
+  background: linear-gradient(
+    var(--edge-dir, to bottom),
+    transparent,
+    rgb(255 255 255 / 0.5),
+    transparent
+  );
+  opacity: 0.35;
+  transition:
+    opacity 550ms ease,
+    transform 550ms ease;
+}
+.spatial-edge-line[data-side='left'],
+.spatial-edge-line[data-side='right'] {
+  width: 1px;
+  height: 120px;
+}
+.spatial-edge-line[data-side='top'],
+.spatial-edge-line[data-side='bottom'] {
+  --edge-dir: to right;
+  width: 160px;
+  height: 1px;
+}
+.spatial-edge[data-armed] .spatial-edge-line,
+.spatial-edge:hover .spatial-edge-line {
+  opacity: 1;
+  transform: scale(1.6);
+}
+.spatial-panel {
+  transition: opacity 600ms ease;
+}

@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm blocks dependency install scripts by default; allow only the ones we need.
+allowBuilds:
+  esbuild: true
+  # Desktop control (M26): picks the prebuilt binary for this platform; nothing is compiled.
+  koffi: true

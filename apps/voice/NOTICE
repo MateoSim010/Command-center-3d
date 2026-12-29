@@ -1,0 +1,21 @@
+AI Command Center — voice satellite
+
+This component contains code adapted from OpenUltron
+(https://github.com/codeWithNitish01/OpenUltron), licensed under the Apache License 2.0:
+
+  - src/acc_voice/voice_id.py — adapted from ultron/voice_id.py (speaker verification with
+    WeSpeaker, Kaldi-style filterbanks in numpy).
+  - The approach of recognising the wake word with the speech model on each burst of speech,
+    and muting the microphone while speaking, follows ultron/ultron_desktop.py.
+
+OpenUltron is a derivative of OpenJarvis (https://github.com/open-jarvis/OpenJarvis),
+Copyright the OpenJarvis authors, Apache License 2.0.
+
+Models downloaded at runtime (not included in this repository):
+
+  - WeSpeaker ResNet34 trained on VoxCeleb
+    (https://huggingface.co/Wespeaker/wespeaker-voxceleb-resnet34-LM), CC BY 4.0.
+  - NVIDIA Parakeet TDT 0.6B v3, as ONNX (https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx),
+    CC BY 4.0.
+  - Piper voices (https://huggingface.co/rhasspy/piper-voices); each voice has its own license,
+    listed in its model card.

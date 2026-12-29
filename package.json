@@ -1,0 +1,43 @@
+{
+  "name": "ai-command-center",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.16.1",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @acc/server --filter @acc/web dev",
+    "local:setup": "node scripts/local.mjs setup",
+    "local:start": "node scripts/local.mjs start",
+    "local:open": "node scripts/local.mjs open",
+    "local:stop": "node scripts/local.mjs stop",
+    "local:shortcut": "node scripts/local.mjs shortcut",
+    "build": "pnpm -r build",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "test:e2e": "pnpm --filter @acc/web test:e2e",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "check:self": "pnpm install --frozen-lockfile --prefer-offline && pnpm format:check && node --max-old-space-size=6144 node_modules/eslint/bin/eslint.js . && pnpm typecheck && pnpm -r --filter=!@acc/agent test",
+    "db:up": "docker compose -f infra/docker-compose.yml up -d --wait",
+    "db:stop": "docker compose -f infra/docker-compose.yml stop",
+    "db:down": "docker compose -f infra/docker-compose.yml down",
+    "db:generate": "pnpm --filter @acc/db generate",
+    "db:migrate": "pnpm --filter @acc/db migrate",
+    "agent": "pnpm --silent --filter @acc/agent cli",
+    "backup": "pnpm --silent --filter @acc/server backup",
+    "voice": "uv run --project apps/voice --extra audio acc-voice"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

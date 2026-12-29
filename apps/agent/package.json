@@ -1,0 +1,31 @@
+{
+  "name": "@acc/agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local agent: gives the AI Command Center path-scoped access to folders on this computer.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "acc-agent": "./src/cli.ts"
+  },
+  "scripts": {
+    "cli": "node --import tsx src/cli.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@acc/contracts": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "jpeg-js": "^0.4.4",
+    "koffi": "^3.5.1",
+    "tsx": "^4.23.15",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
+  }
+}

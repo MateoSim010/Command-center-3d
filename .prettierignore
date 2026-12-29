@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+packages/db/migrations/meta/
+docs/MASTER_PRODUCT_SPEC.md
+apps/voice/.venv
+apps/voice/.ruff_cache
+apps/voice/.pytest_cache

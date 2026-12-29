@@ -1,0 +1,8 @@
+# Extends the default rules. The only allowlisted values are the documented local
+# development/CI database passwords, which are not secrets.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Local development and CI database credentials"
+regexes = ['''acc_dev_password''', '''acc_ci_password''']

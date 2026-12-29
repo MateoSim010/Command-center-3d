@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+.DS_Store
+
+# Python (voice satellite)
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/

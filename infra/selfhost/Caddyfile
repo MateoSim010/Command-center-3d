@@ -1,0 +1,5 @@
+# HTTPS in front of the Command Center (Phase 6 · M39). Caddy gets and renews the certificate.
+{$ACC_DOMAIN} {
+	encode gzip
+	reverse_proxy server:3000
+}

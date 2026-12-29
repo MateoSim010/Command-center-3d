@@ -1,0 +1,27 @@
+{
+  "name": "@acc/ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/mock-anthropic.ts",
+    "./testing/ollama": "./src/testing/mock-ollama.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "mock": "tsx src/testing/serve.ts",
+    "mock:ollama": "tsx src/testing/serve-ollama.ts",
+    "mock:web": "tsx src/testing/serve-web.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "vitest": "^4.1.12"
+  }
+}

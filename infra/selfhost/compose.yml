@@ -1,0 +1,61 @@
+# Self-hosting the Command Center on a home server or VPS (Phase 6 · M39, TDR 0045).
+# See infra/selfhost/README.md. Start:  docker compose -f infra/selfhost/compose.yml up -d
+name: acc-selfhost
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: acc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/selfhost/.env}
+      POSTGRES_DB: acc
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U acc -d acc']
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    # No published port: only the server reaches the database.
+
+  server:
+    build:
+      context: ../..
+      dockerfile: infra/Dockerfile
+    image: acc-server:local
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://acc:${POSTGRES_PASSWORD}@db:5432/acc
+      MASTER_KEY: ${MASTER_KEY:?set MASTER_KEY in infra/selfhost/.env}
+      WEB_ORIGIN: ${ACC_ORIGIN:-http://localhost:3000}
+      TRUST_PROXY: ${TRUST_PROXY:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    volumes:
+      - backups:/backups
+    ports:
+      # Only this computer, unless you put a proxy with HTTPS in front (the "https" profile).
+      - '127.0.0.1:${ACC_PORT:-3000}:3000'
+
+  # HTTPS with a certificate from Let's Encrypt for ACC_DOMAIN:
+  #   docker compose -f infra/selfhost/compose.yml --profile https up -d
+  caddy:
+    image: caddy:2
+    profiles: ['https']
+    restart: unless-stopped
+    depends_on: [server]
+    environment:
+      ACC_DOMAIN: ${ACC_DOMAIN:-localhost}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+
+volumes:
+  db:
+  backups:
+  caddy:

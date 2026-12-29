@@ -1,0 +1,142 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: acc
+          POSTGRES_PASSWORD: acc_ci_password
+          POSTGRES_DB: acc
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U acc -d acc"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      CI: 'true'
+      NODE_ENV: test
+      # Type-aware lint over every package needs more than Node's default heap (M36 hit it).
+      NODE_OPTIONS: --max-old-space-size=6144
+      # CI databases are ephemeral, so tests and e2e share one database.
+      DATABASE_URL: postgres://acc:acc_ci_password@localhost:5432/acc
+      TEST_DATABASE_URL: postgres://acc:acc_ci_password@localhost:5432/acc
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate an ephemeral master key
+        run: echo "MASTER_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - run: pnpm db:migrate
+      - run: pnpm check
+      - run: pnpm build
+      - run: pnpm --filter @acc/web exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web/test-results/
+          retention-days: 7
+      - name: Dependency audit (production dependencies)
+        run: pnpm audit --prod --audit-level high
+
+  # Self-hosting (M39): the image builds, migrates, serves the app, and a backup in it passes
+  # its restore check.
+  selfhost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure
+        run: |
+          printf 'MASTER_KEY=%s\nPOSTGRES_PASSWORD=%s\nACC_PORT=3000\nACC_ORIGIN=http://localhost:3000\n' \
+            "$(openssl rand -base64 32)" "$(openssl rand -hex 16)" > infra/selfhost/.env
+      - name: Start
+        run: |
+          docker compose -f infra/selfhost/compose.yml up -d --build --wait db
+          docker compose -f infra/selfhost/compose.yml run --rm server migrate
+          docker compose -f infra/selfhost/compose.yml up -d --wait server
+      - name: Smoke test
+        run: |
+          curl -fsS http://127.0.0.1:3000/api/health
+          curl -fsS http://127.0.0.1:3000/ | grep -q '<title>AI Command Center</title>'
+          h=(-H 'x-acc-request: 1' -H 'origin: http://localhost:3000')
+          curl -fsS -c jar "${h[@]}" -H 'content-type: application/json' \
+            -d '{"email":"ci@example.com","password":"a long ci smoke passphrase","displayName":"CI"}' \
+            http://127.0.0.1:3000/api/v1/auth/register
+          curl -fsS -b jar -X POST "${h[@]}" http://127.0.0.1:3000/api/v1/backups
+          for i in $(seq 1 30); do
+            s=$(curl -fsS -b jar http://127.0.0.1:3000/api/v1/backups)
+            echo "$s" | grep -q '"status":"verified"' && exit 0
+            sleep 2
+          done
+          echo "$s"; exit 1
+      - name: Logs
+        if: failure()
+        run: docker compose -f infra/selfhost/compose.yml logs
+
+  # The local agent runs mostly on Windows: test its path guard there (drive letters,
+  # backslashes, junctions, case-insensitive names).
+  agent-windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @acc/agent typecheck
+      - run: pnpm --filter @acc/agent test
+
+  # The voice satellite (apps/voice, Python). Tests need no microphone or speech model, so the
+  # audio extra is not installed here.
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/voice
+    steps:
+      - uses: actions/checkout@v7
+      - run: pipx install uv
+      - run: uv sync --locked
+      - run: uv run ruff check src tests
+      - run: uv run ruff format --check src tests
+      - run: uv run pytest
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # gitleaks-action lists the PR's commits to scan only those.
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

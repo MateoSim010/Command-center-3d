@@ -1,0 +1,15 @@
+# Only what the server image needs; never secrets or local state.
+**/node_modules
+**/dist
+**/test-results
+**/playwright-report
+**/.venv
+**/__pycache__
+.git
+.github
+.env
+.env.*
+!.env.example
+infra/selfhost/.env
+apps/voice
+docs
