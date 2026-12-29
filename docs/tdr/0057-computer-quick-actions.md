@@ -31,8 +31,20 @@ method `pc.act` checks each request against the same schema as the server.
   `volume_set` goes down to zero first, then up in 2% steps.
 
 On by default; `pnpm agent pc off` turns them off on that computer. The agent reports `pc` in its
-hello, and the device card shows "quick actions on". Windows only for now; other systems answer
+hello, and the device card shows "quick actions on". Systems other than Windows and macOS answer
 `unsupported`.
+
+**On macOS** (added 2026-12-29) a second driver does the same with two programs of the system,
+`open` and `osascript`, called by their full path and without a shell:
+
+- **Apps** are the bundles in the Applications folders, opened by their place on disk.
+- **Folders**: a program is a folder too on a Mac, and opening it would start it. Such folders,
+  and links to them, are refused; apps open by name only.
+- **Windows**: a running app whose name contains the words, not a window title. Reading titles
+  needs the Accessibility permission; finding an app does not.
+- **Volume** is set directly. The **music keys** also need that permission, so they answer
+  `unsupported` for now.
+- The scripts are fixed. A name or number reaches them only as an argument.
 
 **From a reply.** The chat and voice instructions describe a ```computer block (one action or up
 to five). `POST /api/v1/pc/act` picks the most recently seen computer that has quick actions on.

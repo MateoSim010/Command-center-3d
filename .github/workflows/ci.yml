@@ -110,6 +110,20 @@ jobs:
       - run: pnpm --filter @acc/agent typecheck
       - run: pnpm --filter @acc/agent test
 
+  # Quick actions on macOS use the system's own programs: test them on a real Mac.
+  agent-macos:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @acc/agent test
+
   # The voice satellite (apps/voice, Python). Tests need no microphone or speech model, so the
   # audio extra is not installed here.
   voice:
