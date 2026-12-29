@@ -1,6 +1,6 @@
 import type { GitFileChange, GitStatus } from '@acc/contracts';
 import { ArrowDown, ArrowUp, GitBranch, Play, RefreshCw } from 'lucide-react';
-import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { type FormEvent, useEffect, useId, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import {
   useApprovals,
@@ -13,6 +13,7 @@ import {
 } from '../api/git.js';
 import { ApprovalItem } from '../components/Approvals.js';
 import { LINE_STYLE } from '../components/diff.js';
+import { TabList, TabPanel } from '../components/Tabs.js';
 import { Button, Card, FormError, TextField } from '../components/ui.js';
 import { relativeTime } from '../format.js';
 import { type MessageKey, useErrorText, usePreferences, useT } from '../i18n/index.js';
@@ -367,6 +368,7 @@ export function RepositoryPage() {
   const status = useGitStatus(id);
   const request = useRequestOperation(id);
   const approvals = useApprovals({ resourceId: id, limit: 20 });
+  const tabsId = useId();
   const [tab, setTab] = useState<Tab>('changes');
   const s = status.data;
 
@@ -472,29 +474,30 @@ export function RepositoryPage() {
           )}
 
           <Card>
-            <div role="tablist" className="mb-4 flex gap-1 border-b border-line">
-              {TABS.map((x) => (
-                <button
-                  key={x.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={tab === x.id}
-                  onClick={() => setTab(x.id)}
-                  className={`-mb-px border-b-2 px-3 py-2 text-sm ${tab === x.id ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`}
-                >
-                  {t(x.label)}
-                  {x.id === 'changes' && s.files.length > 0 && ` (${s.files.length})`}
-                </button>
-              ))}
-            </div>
-            {tab === 'changes' && (
-              <div className="flex flex-col gap-6">
-                {s.writable && <BranchSwitcher repoId={id} status={s} />}
-                <Changes key={s.head ?? ''} repoId={id} status={s} />
-              </div>
-            )}
-            {tab === 'history' && <History repoId={id} />}
-            {tab === 'tasks' && <Tasks repoId={id} />}
+            <TabList
+              id={tabsId}
+              label={t('git.views')}
+              tabs={TABS.map((x) => ({
+                key: x.id,
+                label: `${t(x.label)}${x.id === 'changes' && s.files.length > 0 ? ` (${s.files.length})` : ''}`,
+              }))}
+              active={tab}
+              onChange={setTab}
+              className="mb-4 flex gap-1 border-b border-line"
+              tabClass={(selected) =>
+                `-mb-px border-b-2 px-3 py-2 text-sm ${selected ? 'border-accent text-fg' : 'border-transparent text-muted hover:text-fg'}`
+              }
+            />
+            <TabPanel id={tabsId} active={tab}>
+              {tab === 'changes' && (
+                <div className="flex flex-col gap-6">
+                  {s.writable && <BranchSwitcher repoId={id} status={s} />}
+                  <Changes key={s.head ?? ''} repoId={id} status={s} />
+                </div>
+              )}
+              {tab === 'history' && <History repoId={id} />}
+              {tab === 'tasks' && <Tasks repoId={id} />}
+            </TabPanel>
           </Card>
 
           {recent.length > 0 && (
