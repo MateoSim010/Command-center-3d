@@ -134,6 +134,18 @@ describe.skipIf(!TEST_DATABASE_URL)('API tokens (integration)', () => {
     expect(await acc.decisions.list(project.id)).toEqual([]);
     expect((await acc.agents.list()).length).toBeGreaterThan(0);
     expect((await acc.system.health()).checks.length).toBe(8);
+    const [agent] = await acc.agents.list();
+    const task = await acc.tasks.create({
+      projectId: project.id,
+      agentId: agent!.id,
+      title: 'From a script',
+      description: 'Summarise the project',
+    });
+    expect(task).toMatchObject({ title: 'From a script', kind: 'run', projectId: project.id });
+    const detail = await acc.tasks.get(task.id);
+    expect(detail.task.id).toBe(task.id);
+    expect(detail.events.length).toBeGreaterThan(0);
+    expect((await acc.tasks.list({ limit: 10 })).map((x) => x.id)).toEqual([task.id]);
     await expect(acc.projects.get('00000000-0000-4000-8000-000000000000')).rejects.toMatchObject({
       status: 404,
       code: 'not_found',

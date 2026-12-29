@@ -25,7 +25,21 @@ const run = await acc.agents.run(researcher!.id, {
   task: 'Summarise the open decisions',
 });
 const done = await acc.runs.wait(run.id);
-console.log(done.run.status, done.run.output);
+console.log(done.run.status, done.run.result);
+```
+
+Tasks work the same way. Without an `agentId`, the orchestrator makes a plan that may wait for your
+approval in the app:
+
+```ts
+const task = await acc.tasks.create({
+  projectId: projects[0]!.id,
+  description: 'Prepare the launch checklist',
+});
+const { task: now, events } = await acc.tasks.get(task.id);
+console.log(now.status, events.length);
+await acc.tasks.cancel(task.id); // `retry` starts a failed or cancelled task again
+const open = await acc.tasks.list({ active: 'true' });
 ```
 
 Every answer is checked against the app's own contracts. Errors arrive as `AccApiError` with
