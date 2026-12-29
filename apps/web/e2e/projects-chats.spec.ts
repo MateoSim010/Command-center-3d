@@ -69,6 +69,21 @@ test('move the inbox conversation into the project, and history survives reload'
   await expect(page.getByText('2 conversations')).toBeVisible();
 });
 
+test('search projects and conversations by name', async () => {
+  const search = page.getByRole('searchbox', { name: 'Search projects' });
+  await search.fill('MARKETING site');
+  await expect(page.getByRole('link', { name: /Website relaunch/ })).toBeVisible();
+  await search.fill('zzz');
+  await expect(page.getByText('No projects match your search.')).toBeVisible();
+
+  await page.goto('/chats');
+  const chats = page.getByRole('list', { name: 'Conversations' });
+  await page.getByRole('searchbox', { name: 'Search conversations' }).fill('LAUNCH');
+  await expect(chats.getByRole('link')).toHaveCount(1);
+  await expect(chats).toContainText('launch checklist');
+  await page.goto('/projects');
+});
+
 test('archive and restore a project', async () => {
   await page.getByRole('link', { name: /Website relaunch/ }).click();
   await page.getByRole('button', { name: 'Archive' }).click();

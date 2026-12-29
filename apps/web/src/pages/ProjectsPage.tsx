@@ -2,6 +2,8 @@ import { FolderKanban, Plus } from 'lucide-react';
 import { type FormEvent, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { useCreateProject, useProjects } from '../api/projects.js';
+import { FilterField } from '../components/FilterField.js';
+import { matchesFilter } from '../filter.js';
 import { relativeTime } from '../format.js';
 import { Button, Card, FormError, TextField } from '../components/ui.js';
 import { useErrorText, usePreferences, useT } from '../i18n/index.js';
@@ -59,7 +61,9 @@ export function ProjectsPage() {
   const { language } = usePreferences();
   const [showArchived, setShowArchived] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [query, setQuery] = useState('');
   const projects = useProjects(showArchived);
+  const shown = projects.data?.filter((p) => matchesFilter(query, p.name, p.description)) ?? [];
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6 px-6 py-10">
@@ -73,6 +77,8 @@ export function ProjectsPage() {
       </div>
 
       {creating && <NewProjectForm onDone={() => setCreating(false)} />}
+
+      <FilterField label={t('projects.search')} value={query} onChange={setQuery} />
 
       <label className="flex items-center gap-2 text-sm text-muted">
         <input
@@ -92,9 +98,11 @@ export function ProjectsPage() {
         <p className="text-sm text-faint">
           {showArchived ? t('projects.emptyArchived') : t('projects.empty')}
         </p>
+      ) : shown.length === 0 ? (
+        <p className="text-sm text-faint">{t('projects.noMatch')}</p>
       ) : (
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label={t('projects.title')}>
-          {projects.data.map((p) => (
+          {shown.map((p) => (
             <li key={p.id} className="min-w-0">
               <Link
                 to={`/projects/${p.id}`}

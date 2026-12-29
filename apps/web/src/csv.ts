@@ -44,3 +44,15 @@ export function parseCsv(text: string, maxRows = 500): { rows: string[][]; trunc
   if (field !== '' || row.length) endRow();
   return { rows: rows.slice(0, maxRows), truncated: rows.length > maxRows };
 }
+
+/**
+ * One CSV text from rows, for a spreadsheet. A value that a spreadsheet would run as a formula
+ * (it starts with =, +, - or @, or a tab or return before one) gets an apostrophe in front.
+ */
+export function toCsv(rows: string[][]): string {
+  const cell = (value: string) => {
+    const safe = /^\s*[=+\-@]|^[\t\r]/.test(value) ? `'${value}` : value;
+    return /[",;\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe;
+  };
+  return rows.map((row) => row.map(cell).join(',') + '\r\n').join('');
+}

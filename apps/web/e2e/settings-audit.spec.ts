@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, type Page, test } from '@playwright/test';
 
 // Runs after providers-chat.spec.ts (files run in name order) as the same owner.
@@ -66,6 +67,14 @@ test('the audit log lists and filters events', async () => {
     .locator('tbody tr')
     .evaluateAll((rows) => rows.map((r) => r.getAttribute('data-action')));
   expect(actions.every((a) => a?.startsWith('budget.'))).toBe(true);
+
+  const saving = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'CSV downloaden' }).click();
+  const file = await saving;
+  expect(file.suggestedFilename()).toBe('audit-log.csv');
+  const lines = (await readFile(await file.path(), 'utf8')).trim().split('\r\n');
+  expect(lines[0]).toContain('Wanneer');
+  expect(lines).toHaveLength(actions.length + 1);
 });
 
 test('back to English and the dark theme', async () => {
