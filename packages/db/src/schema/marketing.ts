@@ -24,7 +24,8 @@ export const marketingSettings = pgTable('marketing_settings', {
     .primaryKey()
     .references(() => users.id, { onDelete: 'cascade' }),
   projectId: uuid('project_id').references(() => projects.id, { onDelete: 'set null' }),
-  statsUrl: text('stats_url').notNull().default('https://rondoplanner.nl/api/marketing/stats'),
+  /** Null until the owner enters their product's address: nothing is asked before that. */
+  statsUrl: text('stats_url'),
   tokenSecretId: uuid('token_secret_id').references(() => secrets.id, { onDelete: 'set null' }),
   tokenHash: text('token_hash'),
   /** Agents may read the product's numbers (M55); off until the owner allows it. */

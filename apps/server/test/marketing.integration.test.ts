@@ -91,6 +91,23 @@ describe.skipIf(!TEST_DATABASE_URL)('marketing (integration)', () => {
     });
     expect(await get('/api/v1/marketing/stats')).toEqual({ status: 'not_connected' });
 
+    // A new install knows no product: without an address there is no key, and nothing is asked.
+    expect(first.statsUrl).toBeNull();
+    const early = await app.inject({
+      method: 'POST',
+      url: '/api/v1/marketing/connection',
+      headers: auth,
+    });
+    expect(early.statusCode).toBe(409);
+    expect(await get('/api/v1/marketing/stats')).toEqual({ status: 'not_connected' });
+    expect(product.state.calls).toBe(0);
+    await app.inject({
+      method: 'PATCH',
+      url: '/api/v1/marketing/settings',
+      headers: auth,
+      payload: { statsUrl: 'https://product.example/api/marketing/stats' },
+    });
+
     const connected = settings(
       await app.inject({ method: 'POST', url: '/api/v1/marketing/connection', headers: auth }),
     );
@@ -105,7 +122,7 @@ describe.skipIf(!TEST_DATABASE_URL)('marketing (integration)', () => {
     product.state.hash = connected.tokenHash!;
     const ok = await get<MarketingStatsResponse>('/api/v1/marketing/stats');
     expect(ok).toMatchObject({ status: 'ok', stats: STATS });
-    expect(product.state.lastUrl).toBe('https://rondoplanner.nl/api/marketing/stats');
+    expect(product.state.lastUrl).toBe('https://product.example/api/marketing/stats');
     // Cached for a while; refresh asks again.
     const calls = product.state.calls;
     await get('/api/v1/marketing/stats');

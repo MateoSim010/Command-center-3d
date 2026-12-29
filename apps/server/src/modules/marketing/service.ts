@@ -18,7 +18,6 @@ import type { SecretsService } from '../secrets/service.js';
 const { marketingItems, marketingSettings, projects } = schema;
 
 const TOKEN_PURPOSE = 'marketing:stats';
-const DEFAULT_STATS_URL = 'https://rondoplanner.nl/api/marketing/stats';
 /** The product's numbers change slowly; asking once per five minutes is plenty. */
 const CACHE_MS = 5 * 60 * 1000;
 const FETCH_TIMEOUT_MS = 10_000;
@@ -75,7 +74,7 @@ export function createMarketingService(deps: {
       projectId: r?.projectId ?? null,
       projectName: r?.projectName ?? null,
       paused: Boolean(r?.pausedAt),
-      statsUrl: r?.statsUrl ?? DEFAULT_STATS_URL,
+      statsUrl: r?.statsUrl ?? null,
       connected: Boolean(r?.tokenSecretId),
       tokenHash: r?.tokenSecretId ? (r.tokenHash ?? null) : null,
       agentsReadNumbers: r?.agentsReadNumbers ?? false,
@@ -183,17 +182,19 @@ export function createMarketingService(deps: {
      * SHA-256, which the owner gives the product. The token itself is never returned.
      */
     async connect(ownerId: string): Promise<MarketingSettings> {
-      await ensureRow(ownerId);
+      const previous = await row(ownerId);
+      if (!previous?.statsUrl) {
+        throw new AppError(409, 'stats_address_missing', 'Save the stats address first');
+      }
       const token = randomBytes(32).toString('base64url');
       const tokenHash = createHash('sha256').update(token).digest('hex');
-      const previous = await row(ownerId);
       await db.transaction(async (tx) => {
         const secretId = await secrets.store(ownerId, TOKEN_PURPOSE, token, tx);
         await tx
           .update(marketingSettings)
           .set({ tokenSecretId: secretId, tokenHash, updatedAt: new Date() })
           .where(eq(marketingSettings.ownerId, ownerId));
-        if (previous?.tokenSecretId) await secrets.remove(ownerId, previous.tokenSecretId, tx);
+        if (previous.tokenSecretId) await secrets.remove(ownerId, previous.tokenSecretId, tx);
       });
       cache.delete(ownerId);
       await audit.record({ actorType: 'user', actorId: ownerId, action: 'marketing.connect' });
@@ -217,7 +218,7 @@ export function createMarketingService(deps: {
     /** The product's numbers, at most five minutes old unless `refresh`. */
     async stats(ownerId: string, refresh = false): Promise<MarketingStatsResponse> {
       const r = await row(ownerId);
-      if (!r?.tokenSecretId) return { status: 'not_connected' };
+      if (!r?.tokenSecretId || !r.statsUrl) return { status: 'not_connected' };
       const hit = cache.get(ownerId);
       if (!refresh && hit && Date.now() - hit.at < CACHE_MS) return hit.value;
       const token = await secrets.reveal(ownerId, r.tokenSecretId);

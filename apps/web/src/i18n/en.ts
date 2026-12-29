@@ -271,6 +271,7 @@ export const en = {
   'error.unknown_model': 'Unknown model',
   'error.context_too_large': 'This conversation is too long for the available models',
   'error.budget_exceeded': 'The monthly budget is used up. Raise it in Settings to continue.',
+  'error.stats_address_missing': 'Save the stats address first',
   'error.unknown': 'Something went wrong',
   'audit.cat.device': 'Devices',
   'audit.cat.local': 'Local files',
@@ -1310,9 +1311,11 @@ export const en = {
   'marketing.connection': 'Connection',
   'marketing.connectHint':
     'Make a key: it stays in the Command Center. You get a check code for the product.',
+  'marketing.addressFirst':
+    'Save the stats address of your product first. Then you can make a key.',
   'marketing.connect': 'Make a key',
   'marketing.connectedHint':
-    'Give the product this check code (for Rondo: MARKETING_STATS_TOKEN_SHA256 in Vercel). It is not secret: the key itself stays here.',
+    'Give the product this check code, for example as MARKETING_STATS_TOKEN_SHA256 in its settings. It is not secret: the key itself stays here.',
   'marketing.copyHash': 'Copy check code',
   'marketing.newToken': 'New key',
   'marketing.disconnect': 'Disconnect',

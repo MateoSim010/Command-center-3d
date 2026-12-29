@@ -447,7 +447,7 @@ change. It is not pushed to GitHub by itself.
 Set it up once, on the computer with the code:
 
 ```bash
-pnpm agent allow cc "C:\path\to\NewProjectAiCommandCenter"
+pnpm agent allow cc "C:\path\to\Command-center-3d"
 pnpm agent git-write cc on
 pnpm agent task add check --folder cc --timeout 1800 -- pnpm run check:self
 ```

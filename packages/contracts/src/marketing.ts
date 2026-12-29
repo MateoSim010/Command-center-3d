@@ -83,7 +83,8 @@ export const marketingSettingsSchema = z.object({
   projectId: z.uuid().nullable(),
   projectName: z.string().nullable(),
   paused: z.boolean(),
-  statsUrl: z.url(),
+  /** Null until the owner enters it. */
+  statsUrl: z.url().nullable(),
   connected: z.boolean(),
   /**
    * SHA-256 (hex) of the connection token. Not a secret: the product stores it to recognise the

@@ -257,6 +257,7 @@ export const nl: Record<MessageKey, string> = {
   'error.unknown_model': 'Onbekend model',
   'error.context_too_large': 'Dit gesprek is te lang voor de beschikbare modellen',
   'error.budget_exceeded': 'Het maandbudget is op. Verhoog het in Instellingen om door te gaan.',
+  'error.stats_address_missing': 'Bewaar eerst het adres voor de cijfers',
   'error.unknown': 'Er ging iets mis',
   'audit.cat.device': 'Apparaten',
   'audit.cat.local': 'Lokale bestanden',
@@ -1316,9 +1317,11 @@ export const nl: Record<MessageKey, string> = {
   'marketing.connection': 'Koppeling',
   'marketing.connectHint':
     'Maak een sleutel: die blijft in de Command Center. Je krijgt een controlecode voor het product.',
+  'marketing.addressFirst':
+    'Bewaar eerst het adres voor de cijfers van je product. Daarna kun je een sleutel maken.',
   'marketing.connect': 'Sleutel maken',
   'marketing.connectedHint':
-    'Geef het product deze controlecode (voor Rondo: MARKETING_STATS_TOKEN_SHA256 in Vercel). Hij is niet geheim: de sleutel zelf blijft hier.',
+    'Geef het product deze controlecode, bijvoorbeeld als MARKETING_STATS_TOKEN_SHA256 in de instellingen. Hij is niet geheim: de sleutel zelf blijft hier.',
   'marketing.copyHash': 'Kopieer controlecode',
   'marketing.newToken': 'Nieuwe sleutel',
   'marketing.disconnect': 'Ontkoppelen',
