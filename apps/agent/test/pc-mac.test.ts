@@ -122,7 +122,7 @@ describe.skipIf(process.platform !== 'darwin')('on a real Mac', () => {
       done: 'Opened Calculator',
     });
     await expect
-      .poll(() => act({ action: 'focus_window', target: 'calc' }).catch(() => null), {
+      .poll(() => act({ action: 'focus_window', target: 'calc' }).catch(String), {
         timeout: 20_000,
         interval: 1000,
       })

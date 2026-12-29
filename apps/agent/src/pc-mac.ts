@@ -94,9 +94,9 @@ function run(argv) {
   const want = argv[0].toLowerCase();
   const apps = $.NSWorkspace.sharedWorkspace.runningApplications;
   let hit = null;
-  for (let i = 0; i < apps.count; i++) {
+  for (let i = 0; i < Number(apps.count); i++) {
     const app = apps.objectAtIndex(i);
-    if (app.activationPolicy !== 0 || app.bundleURL.isNil()) continue;
+    if (Number(app.activationPolicy) !== 0 || app.bundleURL.isNil()) continue;
     const name = ObjC.unwrap(app.localizedName) || '';
     const found = { name, path: ObjC.unwrap(app.bundleURL.path) };
     if (name.toLowerCase() === want) return JSON.stringify(found);
